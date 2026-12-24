@@ -1,0 +1,54 @@
+name: Playwright UI Tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ui-tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Install dependencies
+        run: npm ci
+      - name: Type check
+        run: npm run typecheck
+      - name: Install Chromium and Firefox
+        run: npx playwright install --with-deps chromium firefox
+      - name: Run Chromium and Firefox tests
+        id: e2e
+        run: npm run test:all
+      - name: Generate and verify reports
+        if: ${{ !cancelled() && (steps.e2e.outcome == 'success' || hashFiles('allure-results/*-result.json') != '') }}
+        run: |
+          test -s playwright-report/index.html
+          compgen -G 'allure-results/*-result.json' > /dev/null
+          npm run allure:generate
+          test -s allure-report/index.html
+      - name: Upload reports and execution artifacts
+        if: ${{ !cancelled() && hashFiles('playwright-report/index.html') != '' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-test-results
+          path: |
+            playwright-report/
+            test-results/
+            allure-results/
+            allure-report/
+            logs/
+          retention-days: 14
+
