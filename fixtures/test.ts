@@ -21,12 +21,18 @@ type Fixtures = {
 export const test = base.extend<Fixtures>({
   loginPage: async ({ page }, use) => { await use(new LoginPage(page)); },
   dashboard: async ({ page }, use) => { await use(new DashboardPage(page)); },
-  authenticated: async ({ loginPage, dashboard }, use) => {
-    await loginPage.goto();
-    await loginPage.login(admin.username, admin.password);
+  // authenticated: async ({ loginPage, dashboard }, use) => {
+  //   await loginPage.goto();
+  //   await loginPage.login(admin.username, admin.password);
+  //   await dashboard.expectLoaded();
+  //  await use(dashboard);
+  // },
+    authenticated: async ({ page, dashboard }, use) => {
+    await page.goto('dashboard/index');
     await dashboard.expectLoaded();
     await use(dashboard);
   },
+
   employeeList: async ({ page, authenticated }, use) => {
     await authenticated.openMenu('PIM');
     await expect(page).toHaveURL(/\/pim\/viewEmployeeList/);

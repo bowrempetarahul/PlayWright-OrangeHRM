@@ -9,3 +9,5 @@ playwright/.auth/
 .env.*
 !.env.example
 .DS_Store
+# Playwright authentication state
+playwright/.auth/

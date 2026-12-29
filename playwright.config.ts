@@ -9,6 +9,7 @@ dotenv.config({ path: path.resolve(__dirname, `.env.${env}`) });
 
 const chromiumExecutable = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH;
 const firefoxExecutable = process.env.PLAYWRIGHT_FIREFOX_EXECUTABLE_PATH;
+const authFile = path.resolve(__dirname, 'playwright/.auth/admin.json');
 
 export default defineConfig({
   testDir: './tests',
@@ -109,25 +110,36 @@ export default defineConfig({
     video: 'retain-on-failure',
     trace: 'on-first-retry',
     headless: false,
+    launchOptions: {
+      args: ['--incognito'],
+    },
   },
   projects: [
+      {
+    name: 'setup',
+    testMatch: /.*\.setup\.ts/,
+  },
     {
       name: 'chromium',
       use: {
         ...devices['Desktop Chrome'],
         viewport: null,
+        storageState: authFile,
         deviceScaleFactor: undefined,
                 launchOptions: {
           ...(chromiumExecutable ? { executablePath: chromiumExecutable } : {}),
           args: ['--start-maximized'],
-        },
+          
+        },   
       },
+       dependencies: ['setup'],
     },
     // {
     //   name: 'firefox',
     //   use: {
     //     ...devices['Desktop Firefox'],
     //     viewport: null,
+    //      storageState: authFile,
     //     deviceScaleFactor: undefined,
     //     launchOptions: firefoxExecutable ? { executablePath: firefoxExecutable } : undefined,
     //   },
