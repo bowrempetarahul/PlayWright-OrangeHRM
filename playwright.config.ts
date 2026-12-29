@@ -9,13 +9,23 @@ dotenv.config({ path: path.resolve(__dirname, `.env.${env}`) });
 
 const chromiumExecutable = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH;
 const firefoxExecutable = process.env.PLAYWRIGHT_FIREFOX_EXECUTABLE_PATH;
-const authFile = path.resolve(__dirname, 'playwright/.auth/admin.json');
+//const authFile = path.resolve(__dirname, 'playwright/.auth/admin.json');
+const isCI = Boolean(process.env.CI);
+const isVSCode = Boolean(process.env.VSCODE_PID || process.env.PW_TEST_REUSE_CONTEXT);
+const isExplicitHeaded =
+  !isCI &&
+  (process.argv.includes('--headed') ||
+    process.env.HEADLESS?.toLowerCase() === 'false');
+
+// Used for window maximization (active for --headed, HEADLESS=false, or VS Code)
+const useMaximizedWindow = !isCI && (isExplicitHeaded || isVSCode);
+
 
 export default defineConfig({
   testDir: './tests',
   fullyParallel: false,
   forbidOnly: !!process.env.CI,
-  retries: 2,
+  retries: 1,
   workers: process.env.CI ? 1 : 3,
   timeout: 60_000,
   expect: { timeout: 15_000 },
@@ -109,30 +119,29 @@ export default defineConfig({
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',
     trace: 'on-first-retry',
-    headless: true,
-    launchOptions: {
-      args: ['--incognito'],
-    },
+     ...(isVSCode ? {} : { headless: !isExplicitHeaded }),
+    // launchOptions: {
+    //   args: ['--incognito'],
+    // },
   },
   projects: [
-      {
-    name: 'setup',
-    testMatch: /.*\.setup\.ts/,
-  },
+  //     {
+  //   name: 'setup',
+  //   testMatch: /.*\.setup\.ts/,
+  // },
     {
       name: 'chromium',
       use: {
         ...devices['Desktop Chrome'],
-        viewport: null,
-        storageState: authFile,
+      viewport: useMaximizedWindow ? null : { width: 1920, height: 1080 },
+        //storageState: authFile,
         deviceScaleFactor: undefined,
-                launchOptions: {
+        launchOptions: {
           ...(chromiumExecutable ? { executablePath: chromiumExecutable } : {}),
           args: ['--start-maximized'],
-          
-        },   
+        },
       },
-       dependencies: ['setup'],
+      //dependencies: ['setup'],
     },
     // {
     //   name: 'firefox',
