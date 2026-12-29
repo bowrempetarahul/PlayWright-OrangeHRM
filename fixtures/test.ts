@@ -5,6 +5,7 @@ import { EmployeeListPage } from '../pages/EmployeeListPage';
 import { AddEmployeePage } from '../pages/AddEmployeePage';
 import { AdminUsersPage } from '../pages/AdminUsersPage';
 import { admin } from '../utils/test-data';
+import { OrangeHrmRoutes } from '../mocks/orangehrm.routes';
 
 type Fixtures = {
   loginPage: LoginPage;
@@ -13,6 +14,8 @@ type Fixtures = {
   employeeList: EmployeeListPage;
   addEmployee: AddEmployeePage;
   adminUsers: AdminUsersPage;
+  routes: OrangeHrmRoutes;
+  optimizeNetwork: void;
 };
 
 export const test = base.extend<Fixtures>({
@@ -37,6 +40,20 @@ export const test = base.extend<Fixtures>({
     await authenticated.openMenu('Admin');
     await expect(page).toHaveURL(/\/admin\/viewSystemUsers/);
     await use(new AdminUsersPage(page));
+  },
+  optimizeNetwork: [
+    async ({ routes }, use) => {
+      await routes.blockHeavyAssets();
+      await use();
+    },
+    { auto: true },
+  ],
+
+  // Injects `routes` helper and cleans up all routes after each test
+  routes: async ({ page }, use) => {
+    const orangeRoutes = new OrangeHrmRoutes(page);
+    await use(orangeRoutes);
+    await page.unrouteAll({ behavior: 'ignoreErrors' });
   },
 });
 export { expect } from '@playwright/test';
