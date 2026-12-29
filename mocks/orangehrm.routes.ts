@@ -1,7 +1,7 @@
 import { Page } from '@playwright/test';
 
 export class OrangeHrmRoutes {
-  constructor(private readonly page: Page) {}
+  constructor(private readonly page: Page) { }
 
   // 1. route.abort() -> Block heavy fonts/images across all pages to speed up execution
   async blockHeavyAssets(): Promise<void> {
