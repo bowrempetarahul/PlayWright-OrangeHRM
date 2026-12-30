@@ -2,6 +2,7 @@ import { test, expect } from '../fixtures/test';
 
 test.describe('OrangeHRM Network Interception & Mocking @smoke', () => {
   test('TC12: PIM shows "No Records Found" when employee API returns empty list', async ({
+    authenticated, 
     page,
     routes,
   }) => {
@@ -16,6 +17,7 @@ test.describe('OrangeHRM Network Interception & Mocking @smoke', () => {
   });
 
   test('TC13: Admin User table reflects modified live status via route.fetch()', async ({
+    authenticated,
     page,
     routes,
   }) => {
@@ -30,6 +32,7 @@ test.describe('OrangeHRM Network Interception & Mocking @smoke', () => {
   });
 
   test('TC14: Injects custom header via route.continue() and recovers from 500 error via route.fallback()', async ({
+    authenticated,
     page,
     routes,
   }) => {
