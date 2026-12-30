@@ -30,6 +30,8 @@ export default defineConfig({
   timeout: 60_000,
   expect: { timeout: 15_000 },
   reporter: [
+    ['line'],
+    ['dot'],
     ['list'],
     ['html', { open: 'always' }],
     ['allure-playwright', { resultsDir: 'allure-results' }],
