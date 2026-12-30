@@ -5,12 +5,23 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+
 permissions:
   contents: read
+  pages: write      # Added for GitHub Pages
+  id-token: write   # Added for GitHub Pages
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
 jobs:
   ui-tests:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -39,6 +50,13 @@ jobs:
           compgen -G 'allure-results/*-result.json' > /dev/null
           npm run allure:generate
           test -s allure-report/index.html
+
+          # Combine both reports into one folder for GitHub Pages
+          mkdir -p gh-pages-report/playwright gh-pages-report/allure
+          cp -r playwright-report/* gh-pages-report/playwright/
+          cp -r allure-report/* gh-pages-report/allure/
+          echo '<meta http-equiv="refresh" content="0; url=./playwright/index.html" />' > gh-pages-report/index.html
+
       - name: Upload reports and execution artifacts
         if: ${{ !cancelled() && hashFiles('playwright-report/index.html') != '' }}
         uses: actions/upload-artifact@v7
@@ -52,3 +70,13 @@ jobs:
             logs/
           retention-days: 14
 
+      - name: Upload GitHub Pages artifact
+        if: ${{ !cancelled() && github.ref == 'refs/heads/main' && hashFiles('gh-pages-report/index.html') != '' }}
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: gh-pages-report
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        if: ${{ !cancelled() && github.ref == 'refs/heads/main' && hashFiles('gh-pages-report/index.html') != '' }}
+        uses: actions/deploy-pages@v4
