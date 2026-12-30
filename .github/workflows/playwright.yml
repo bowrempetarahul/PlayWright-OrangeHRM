@@ -55,7 +55,37 @@ jobs:
           mkdir -p gh-pages-report/playwright gh-pages-report/allure
           cp -r playwright-report/* gh-pages-report/playwright/
           cp -r allure-report/* gh-pages-report/allure/
-          echo '<meta http-equiv="refresh" content="0; url=./playwright/index.html" />' > gh-pages-report/index.html
+
+          # Create a landing page linking to both reports
+          cat << 'EOF' > gh-pages-report/index.html
+          <!DOCTYPE html>
+          <html lang="en">
+          <head>
+            <meta charset="UTF-8" />
+            <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+            <title>PlayWright OrangeHRM - Test Reports</title>
+            <style>
+              body { font-family: system-ui, -apple-system, sans-serif; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; background: #0d1117; color: #c9d1d9; }
+              .card { background: #161b22; border: 1px solid #30363d; border-radius: 12px; padding: 32px; max-width: 420px; width: 90%; text-align: center; }
+              h1 { font-size: 1.4rem; margin-bottom: 8px; color: #f0f6fc; }
+              p { color: #8b949e; font-size: 0.95rem; margin-bottom: 24px; }
+              .btn { display: block; padding: 14px 20px; margin: 12px 0; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 1rem; transition: opacity 0.2s; }
+              .btn:hover { opacity: 0.9; }
+              .pw { background: #2ea043; color: #ffffff; }
+              .allure { background: #ff9800; color: #0d1117; }
+            </style>
+          </head>
+          <body>
+            <div class="card">
+              <h1>PlayWright OrangeHRM Reports</h1>
+              <p>Select a test report to view from the latest CI run:</p>
+              <a class="btn pw" href="./playwright/index.html">Open Playwright HTML Report</a>
+              <a class="btn allure" href="./allure/index.html">Open Allure Report</a>
+            </div>
+          </body>
+          </html>
+          EOF
+
 
       - name: Upload reports and execution artifacts
         if: ${{ !cancelled() && hashFiles('playwright-report/index.html') != '' }}
